@@ -30,12 +30,12 @@ async function main() {
     process.exit(1);
   }
 
-  const existing = db.prepare('SELECT id FROM admins WHERE username = ?').get(username);
+  const existing = await db.prepare('SELECT id FROM admins WHERE username = ?').get(username);
   if (existing) {
-    db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(hashPassword(password), existing.id);
+    await db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(hashPassword(password), existing.id);
     console.log(`✔ Password updated for admin "${username}".`);
   } else {
-    db.prepare('INSERT INTO admins (username, password_hash) VALUES (?,?)').run(username, hashPassword(password));
+    await db.prepare('INSERT INTO admins (username, password_hash) VALUES (?,?)').run(username, hashPassword(password));
     console.log(`✔ Admin account "${username}" created. Sign in at /admin`);
   }
   process.exit(0);
