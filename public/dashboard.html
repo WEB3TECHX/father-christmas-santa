@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7a0d1f" />
+  <title>My Dashboard — FATHER CHRISTMAS ($SANTA)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="logo">🎅</span><span>FATHER CHRISTMAS<small>$SANTA · SOLANA</small></span></a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <div class="nav-links">
+        <a href="#tasks">Tasks</a>
+        <a href="#spin">Spin</a>
+        <a href="#referral">Referral</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="#" onclick="santaLogout();return false;">Sign out</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding:1.8rem 0 3rem">
+    <div class="dash-head">
+      <div>
+        <div class="kicker" style="color:var(--red-600);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.74rem">My Dashboard</div>
+        <h2 style="font-size:clamp(1.4rem,4vw,2rem);margin:.2rem 0 0">Welcome, <span id="d-user">@…</span> 🎅</h2>
+      </div>
+      <div class="muted" style="font-size:.85rem" id="d-wallet">—</div>
+    </div>
+
+    <!-- BALANCE -->
+    <section class="balance-hero">
+      <div class="label">Total $SANTA Rewards Earned</div>
+      <div class="amount"><span id="d-balance">0</span> <small>$SANTA</small></div>
+      <div class="chips">
+        <div class="chip">🏆 Leaderboard rank <strong>#<span id="d-rank">—</span></strong></div>
+        <div class="chip">✅ Tasks completed <strong id="d-tasks">0</strong></div>
+        <div class="chip">👥 Referrals <strong><span id="d-ref">0</span>/5</strong></div>
+        <div class="chip">🎡 Spins left today <strong id="d-spins">5</strong></div>
+      </div>
+    </section>
+
+    <!-- WITHDRAW -->
+    <section class="panel" style="margin-top:1.3rem;background:linear-gradient(150deg,#2a1013,#4a0713);border:0;color:#fff">
+      <h3 style="color:#fff">🔒 Withdraw Funds</h3>
+      <p style="color:rgba(255,255,255,.8);margin-bottom:.6rem">Withdrawals unlock on <strong style="color:var(--gold-300)">25 December 2026</strong>. Rewards keep accumulating until then.</p>
+      <div class="countdown">
+        <div class="cd-unit"><div class="v" id="cd-d">--</div><div class="u">Days</div></div>
+        <div class="cd-unit"><div class="v" id="cd-h">--</div><div class="u">Hours</div></div>
+        <div class="cd-unit"><div class="v" id="cd-m">--</div><div class="u">Mins</div></div>
+        <div class="cd-unit"><div class="v" id="cd-s">--</div><div class="u">Secs</div></div>
+      </div>
+      <button class="btn btn-gold btn-block" id="withdraw-btn" disabled>Withdraw $SANTA — Locked until 25 Dec 2026</button>
+    </section>
+
+    <div class="dash-grid" style="margin-top:1.3rem">
+      <!-- TASKS -->
+      <section class="panel" id="tasks">
+        <h3>🎅 SANTA'S TASK</h3>
+        <p class="muted" style="font-size:.88rem;margin-bottom:1rem">Open the task link for 10 seconds, then the reward is credited automatically. FOLLOW is one-time; other tasks reopen 48 hours after completion.</p>
+        <div id="task-list"><div class="muted">Loading tasks…</div></div>
+      </section>
+
+      <div style="display:grid;gap:1.3rem">
+        <!-- SPIN -->
+        <section class="panel spin-wrap" id="spin">
+          <h3 style="justify-content:center">🎡 Daily Christmas Spin</h3>
+          <p class="muted" style="font-size:.86rem;margin:0">5 free spins every day · win up to 2,500 $SANTA per spin</p>
+          <div class="wheel-holder">
+            <div class="wheel-pin"></div>
+            <div class="wheel" id="wheel"></div>
+          </div>
+          <div class="spin-result" id="spin-result"></div>
+          <button class="btn btn-primary btn-block" id="spin-btn" style="margin-top:.6rem">SPIN NOW</button>
+          <p class="hint" style="margin-top:.6rem" id="spin-left">5 spins left today</p>
+        </section>
+
+        <!-- REFERRAL -->
+        <section class="panel" id="referral">
+          <h3>👥 Refer Friends</h3>
+          <p class="muted" style="font-size:.88rem">Earn <strong>5,000 $SANTA</strong> for each friend who joins with your code. Maximum <strong>5 referrals</strong> per account.</p>
+          <div class="field">
+            <label>Your referral code</label>
+            <div class="copy-row">
+              <input class="input" id="ref-code" readonly value="—" />
+              <button class="btn btn-ghost btn-sm" id="ref-copy">Copy</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Your invite link</label>
+            <div class="copy-row">
+              <input class="input" id="ref-link" readonly value="—" />
+              <button class="btn btn-ghost btn-sm" id="ref-copy-link">Copy</button>
+            </div>
+          </div>
+          <div class="hint" id="ref-status">0 / 5 referrals used</div>
+          <div id="ref-list" style="margin-top:.7rem"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <section class="panel" style="margin-top:1.3rem">
+      <h3>🧾 Reward History</h3>
+      <div id="history-list"><div class="muted">Loading…</div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="brand"><span class="logo">🎅</span> FATHER CHRISTMAS <small style="color:var(--gold-300)">$SANTA · SOLANA</small></div>
+      <div class="social"><a href="https://x.com/Santa_Christmax" target="_blank" rel="noopener">Official X</a><a href="/leaderboard">Leaderboard</a></div>
+    </div>
+    <div class="container disclaimer">SANTA KNOWS WHO'S BEEN GOOD. 🎅🎁 · Withdrawals unlock 25 December 2026.</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

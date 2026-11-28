@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1c1416" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — FATHER CHRISTMAS ($SANTA)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    body { background:#f4eef0; }
+    .admin-bar { background:#1c1416; color:#fff; }
+    .admin-bar .brand small { color: var(--gold-300); }
+    .admin-shell { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+    .kpi { display:grid; grid-template-columns: repeat(3,1fr); gap: .9rem; }
+    .kpi .card { padding: 1.1rem; }
+    .kpi .num { font-size:1.6rem; font-weight:900; color: var(--red-600); }
+    .kpi .lbl { font-size:.78rem; color: var(--ink-500); }
+    .admin-task { border:1px solid var(--line); border-radius:14px; padding:1rem; margin-bottom:.8rem; background:#fff; }
+    .admin-task .row { display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:center; }
+    .admin-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+    .badge-on { background:var(--green-100); color:var(--green-600); }
+    .badge-off { background:var(--red-100); color:var(--red-600); }
+    @media (max-width:640px){ .kpi{grid-template-columns:1fr 1fr;} }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login-view" class="hidden" style="min-height:100vh;display:grid;place-items:center;padding:1rem">
+    <div class="form-card" style="width:min(420px,100%)">
+      <div class="center" style="margin-bottom:1rem">
+        <div style="font-size:2.4rem">🔐</div>
+        <h2 style="margin-bottom:.2rem">Admin Access</h2>
+        <p class="muted" style="font-size:.85rem;margin:0">FATHER CHRISTMAS ($SANTA) — restricted area</p>
+      </div>
+      <form id="admin-login-form">
+        <div class="field"><label for="a-user">Admin username</label><input class="input" id="a-user" autocomplete="username" required /></div>
+        <div class="field"><label for="a-pass">Password</label><input class="input" id="a-pass" type="password" autocomplete="current-password" required /></div>
+        <button class="btn btn-primary btn-block" type="submit" id="a-submit">SIGN IN</button>
+        <p class="hint center" style="margin-top:.8rem">Authorised administrators only.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="admin-view" class="hidden">
+    <nav class="nav admin-bar">
+      <div class="container nav-inner">
+        <span class="brand"><span class="logo">🔐</span><span>ADMIN PANEL<small>$SANTA CONTROL ROOM</small></span></span>
+        <div class="nav-links" style="position:static;display:flex;background:transparent;padding:0">
+          <a href="#" id="a-refresh">Refresh</a>
+          <a href="#" id="a-logout">Sign out</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="admin-shell">
+      <div class="kpi" id="kpi"></div>
+
+      <!-- Create / edit task -->
+      <div class="panel" style="margin-top:1.3rem">
+        <h3 id="form-title">➕ Create New Task</h3>
+        <form id="task-form">
+          <input type="hidden" id="t-id" />
+          <div class="grid grid-2" style="gap:.9rem">
+            <div class="field">
+              <label for="t-type">Task type</label>
+              <select id="t-type">
+                <option value="FOLLOW">FOLLOW</option>
+                <option value="LIKE">LIKE</option>
+                <option value="COMMENT">COMMENT</option>
+                <option value="RETWEET">RETWEET</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="t-reward">Reward ($SANTA)</label>
+              <input class="input" id="t-reward" type="number" value="5000" min="1" required />
+            </div>
+          </div>
+          <div class="field"><label for="t-title">Task title</label><input class="input" id="t-title" placeholder="e.g. Follow @Santa_Christmax" required /></div>
+          <div class="field"><label for="t-desc">Task description</label><textarea id="t-desc" placeholder="Short instructions for the user"></textarea></div>
+          <div class="field"><label for="t-link">X / Twitter link</label><input class="input" id="t-link" placeholder="https://x.com/Santa_Christmax" required /></div>
+          <div class="field" style="display:flex;align-items:center;gap:.6rem">
+            <input type="checkbox" id="t-active" checked style="width:auto" />
+            <label for="t-active" style="margin:0">Active (visible to users)</label>
+          </div>
+          <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit" id="t-save">SAVE TASK</button>
+            <button class="btn btn-ghost" type="button" id="t-cancel" style="display:none">Cancel edit</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Task list -->
+      <div class="panel" style="margin-top:1.3rem">
+        <h3>🎅 All Tasks</h3>
+        <div id="task-admin-list"><div class="muted">Loading…</div></div>
+      </div>
+
+      <!-- Users -->
+      <div class="panel" style="margin-top:1.3rem">
+        <h3>👥 Registered Members <span class="muted" style="font-weight:400;font-size:.85rem" id="users-count"></span></h3>
+        <div style="overflow-x:auto">
+          <table class="lb-table">
+            <thead><tr><th>#</th><th>X Username</th><th>Wallet</th><th style="text-align:center">Tasks</th><th style="text-align:center">Refs</th><th style="text-align:right">$SANTA</th></tr></thead>
+            <tbody id="users-body"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

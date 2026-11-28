@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7a0d1f" />
+  <title>Leaderboard — FATHER CHRISTMAS ($SANTA)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="logo">🎅</span><span>FATHER CHRISTMAS<small>$SANTA · SOLANA</small></span></a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">My Dashboard</a>
+        <a href="#join" class="btn btn-primary btn-sm" id="cta-join" onclick="location.href='/'">Join Now</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero" style="padding:3rem 0 3.5rem">
+    <div class="container center">
+      <span class="hero-badge">🏆 Community Rankings</span>
+      <h1 style="font-size:clamp(1.8rem,5vw,3rem)">SANTA'S LEADERBOARD</h1>
+      <p class="lead" style="margin-inline:auto">The good kids earn the most $SANTA. Rankings update live as rewards are earned. 🎅🎁</p>
+    </div>
+  </header>
+
+  <main class="container" style="padding:2.4rem 0 3.5rem">
+    <div class="grid grid-3 reveal" id="podium" style="margin-bottom:2rem"></div>
+
+    <div class="panel reveal">
+      <h3>🎄 Full Leaderboard</h3>
+      <div style="overflow-x:auto">
+        <table class="lb-table">
+          <thead><tr><th class="lb-rank">Rank</th><th>X Username</th><th style="text-align:right">$SANTA Rewards</th></tr></thead>
+          <tbody id="lb-body"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="center" style="margin-top:2rem">
+      <a class="btn btn-primary" href="/">Start Earning $SANTA</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="brand"><span class="logo">🎅</span> FATHER CHRISTMAS <small style="color:var(--gold-300)">$SANTA · SOLANA</small></div>
+      <div class="social"><a href="https://x.com/Santa_Christmax" target="_blank" rel="noopener">Official X</a><a href="/dashboard">My Dashboard</a></div>
+    </div>
+    <div class="container disclaimer">SANTA KNOWS WHO'S BEEN GOOD. 🎅🎁</div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/leaderboard.js"></script>
+</body>
+</html>

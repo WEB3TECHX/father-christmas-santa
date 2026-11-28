@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#7a0d1f" />
+  <title>FATHER CHRISTMAS ($SANTA) — Community Rewards</title>
+  <meta name="description" content="FATHER CHRISTMAS ($SANTA) on Solana — complete simple community tasks, earn $SANTA rewards and climb the leaderboard this Christmas." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <span class="logo" aria-hidden="true"><span>FC</span></span>
+        <span>FATHER CHRISTMAS<small>$SANTA · SOLANA</small></span>
+      </a>
+      <button class="nav-toggle" aria-label="Menu"><span class="menu-icon" aria-hidden="true"></span></button>
+      <div class="nav-links">
+        <a href="#launch">Launch</a>
+        <a href="#tokenomics">Tokenomics</a>
+        <a href="#rewards">Rewards</a>
+        <a href="#tasks">Tasks</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="#join" class="btn btn-gold btn-sm">Join Now</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="hero-badge"><span aria-hidden="true">✦</span> Christmas Community Rewards</span>
+        <h1>SANTA IS REWARDING THE COMMUNITY <span class="hero-highlight">THIS CHRISTMAS!</span></h1>
+        <p class="lead">Complete simple community tasks, earn $SANTA rewards, and climb the leaderboard.</p>
+        <div class="hero-cta">
+          <a href="#join" class="btn btn-gold"><span>Join the Christmas crew</span><span aria-hidden="true">→</span></a>
+          <a href="#tasks" class="btn btn-ghost hero-secondary">Explore the rewards</a>
+        </div>
+        <p class="hero-slogan"><span class="slogan-star" aria-hidden="true">✦</span> SANTA KNOWS WHO'S BEEN GOOD.</p>
+        <div class="hero-perks">
+          <span><b>5,000</b> $SANTA / task</span>
+          <span><b>5</b> daily spins</span>
+          <span><b>5,000</b> per referral</span>
+        </div>
+      </div>
+      <div class="hero-art-wrap">
+        <div class="hero-art-halo"></div>
+        <img class="hero-art" id="hero-art" alt="Santa in a red suit under a moonlit, snowy Christmas sky" fetchpriority="high" />
+        <div class="hero-art-frame" aria-hidden="true"></div>
+        <div class="hero-art-card">
+          <span class="live-dot"></span><span>COMMUNITY REWARDS LIVE</span>
+          <strong>5,000 <small>$SANTA</small></strong>
+          <span>for every completed task</span>
+        </div>
+        <div class="hero-art-stamp" aria-hidden="true">NORTH<br>POLE<br><b>★</b></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="stats-strip">
+        <div class="stat-card reveal"><div class="num" id="s-members">—</div><div class="lbl">Total registered members</div></div>
+        <div class="stat-card reveal"><div class="num" id="s-completed">—</div><div class="lbl">Total tasks completed</div></div>
+        <div class="stat-card reveal"><div class="num" id="s-rewards">—</div><div class="lbl">Total $SANTA rewards earned</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAUNCH + TOKENOMICS -->
+  <section class="section launch-section" id="launch">
+    <div class="container">
+      <div class="launch-banner reveal">
+        <div class="launch-orbit" aria-hidden="true">🎅</div>
+        <div class="launch-copy">
+          <span class="hero-badge">☄️ FATHER CHRISTMAS × METEORA</span>
+          <p class="launch-eyebrow">OFFICIAL LAUNCH ON</p>
+          <h2>METEORA</h2>
+          <div class="launch-date"><span aria-hidden="true">📅</span> DECEMBER <strong>24TH</strong></div>
+          <p class="launch-tagline"><strong>$SANTA</strong> TO THE MOON <span aria-hidden="true">🚀</span></p>
+          <a class="btn btn-gold" href="https://x.com/Santa_Christmax" target="_blank" rel="noopener">Follow the launch updates</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tokenomics-section" id="tokenomics">
+    <div class="container tokenomics-grid">
+      <div class="tokenomics-intro reveal">
+        <span class="section-kicker">Clear, simple allocation</span>
+        <h2>$SANTA Tokenomics</h2>
+        <p>One community. One Christmas. A fixed supply with allocations dedicated to liquidity and the community.</p>
+        <div class="supply-card">
+          <span class="supply-label">TOTAL SUPPLY</span>
+          <strong>1,000,000,000</strong>
+          <span>$SANTA</span>
+        </div>
+      </div>
+      <div class="tokenomics-visual reveal" role="img" aria-label="Token allocation: 60 percent liquidity pool and 40 percent community">
+        <div class="allocation-chart"><div class="chart-center"><strong>1B</strong><span>$SANTA</span></div></div>
+        <div class="allocation-list">
+          <div class="allocation-item"><span class="allocation-dot liquidity-dot"></span><div><strong>60%</strong><span>Liquidity Pool</span></div></div>
+          <div class="allocation-item"><span class="allocation-dot community-dot"></span><div><strong>40%</strong><span>Community</span></div></div>
+        </div>
+        <p class="tokenomics-caption">Built for the community, with liquidity at the heart of the launch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN / AUTH -->
+  <section class="section" id="join">
+    <div class="container grid grid-2" style="align-items:center">
+      <div class="reveal">
+        <span class="kicker" style="color:var(--red-600);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem">Get Started</span>
+        <h2 style="font-size:clamp(1.6rem,4vw,2.3rem)">Join in seconds. Just your X handle &amp; wallet.</h2>
+        <p>No passwords, no forms. Enter your X (Twitter) username and your Solana wallet address to create your account instantly and start earning $SANTA. Returning? Sign back in with the same details — your rewards are safe.</p>
+        <div class="grid grid-3" style="gap:.8rem;margin-top:1.4rem">
+          <div class="card hover"><div class="icon-badge">✅</div><h3>Task = 5,000</h3><p style="margin:0;font-size:.86rem">Every completed task pays exactly 5,000 $SANTA.</p></div>
+          <div class="card hover"><div class="icon-badge">👥</div><h3>Refer = 5,000</h3><p style="margin:0;font-size:.86rem">Earn 5,000 $SANTA per friend, up to 5 referrals.</p></div>
+          <div class="card hover"><div class="icon-badge">🎡</div><h3>5 Spins / Day</h3><p style="margin:0;font-size:.86rem">Spin the Christmas wheel daily — up to 2,500 $SANTA each.</p></div>
+        </div>
+      </div>
+
+      <div class="form-card reveal">
+        <div class="tabs" role="tablist">
+          <button id="tab-register" class="active" data-tab="register">Register</button>
+          <button id="tab-login" data-tab="login">Sign In</button>
+        </div>
+
+        <!-- Register form -->
+        <form id="register-form">
+          <div class="field">
+            <label for="reg-x">X (Twitter) username</label>
+            <input class="input" id="reg-x" name="x_username" placeholder="@yourhandle" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="reg-wallet">Solana wallet address</label>
+            <input class="input" id="reg-wallet" name="wallet_address" placeholder="e.g. 7Np4…your wallet" autocomplete="off" required />
+            <div class="hint">Your $SANTA rewards will be sent to this address.</div>
+          </div>
+          <div class="field">
+            <label for="reg-ref">Referral code <span class="muted">(optional)</span></label>
+            <input class="input" id="reg-ref" name="referral_code" placeholder="e.g. SNTAXMAS" autocomplete="off" />
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="reg-submit">REGISTER</button>
+          <p class="hint center" style="margin-top:.8rem">By registering you join the $SANTA community rewards programme.</p>
+        </form>
+
+        <!-- Login form -->
+        <form id="login-form" class="hidden">
+          <div class="field">
+            <label for="log-x">X (Twitter) username</label>
+            <input class="input" id="log-x" name="x_username" placeholder="@yourhandle" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="log-wallet">Solana wallet address</label>
+            <input class="input" id="log-wallet" name="wallet_address" placeholder="The wallet you registered with" autocomplete="off" required />
+            <div class="hint">Sign in by matching both your X handle and wallet address.</div>
+          </div>
+          <button class="btn btn-gold btn-block" type="submit" id="log-submit">SIGN IN</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section class="section" id="tasks" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="container">
+      <div class="section-title reveal">
+        <div class="kicker">Santa's Task 🎅</div>
+        <h2>Simple community tasks. Real rewards.</h2>
+        <p>Each completed task credits exactly 5,000 $SANTA. FOLLOW is a one-time task; other social tasks become available again after 48 hours.</p>
+      </div>
+      <div class="grid grid-3" id="task-preview">
+        <div class="card hover reveal"><div class="icon-badge">➕</div><span class="type-pill">Follow</span><h3>Follow @Santa_Christmax</h3><p style="font-size:.88rem">Follow our official X account to stay updated on $SANTA rewards.</p><div class="task-reward">5,000 $SANTA</div></div>
+        <div class="card hover reveal"><div class="icon-badge">❤️</div><span class="type-pill">Like</span><h3>Like our new post</h3><p style="font-size:.88rem">Like our new post on our official X account.</p><div class="task-reward">5,000 $SANTA</div></div>
+        <div class="card hover reveal"><div class="icon-badge">💬</div><span class="type-pill">Comment</span><h3>Comment on our new post</h3><p style="font-size:.88rem">Comment on our new post on our official X account.</p><div class="task-reward">5,000 $SANTA</div></div>
+        <div class="card hover reveal"><div class="icon-badge">🔁</div><span class="type-pill">Retweet</span><h3>Retweet our new posts</h3><p style="font-size:.88rem">Retweet our new posts on our official X account.</p><div class="task-reward">5,000 $SANTA</div></div>
+      </div>
+      <div class="center" style="margin-top:2rem">
+        <a href="#join" class="btn btn-primary">Start Earning — Create Account</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REWARDS CALC -->
+  <section class="section" id="rewards">
+    <div class="container">
+      <div class="section-title reveal">
+        <div class="kicker">Reward System</div>
+        <h2>Fixed rewards. No guesswork.</h2>
+        <p>Every completed task automatically adds exactly 5,000 $SANTA. All balances are calculated and stored securely on our backend.</p>
+      </div>
+      <div class="grid grid-3 reveal">
+        <div class="card hover center"><div class="icon-badge" style="margin-inline:auto">1</div><h3>1 Task</h3><div style="font-size:1.5rem;font-weight:900;color:var(--gold-700)">5,000</div><p class="muted" style="margin:0">$SANTA</p></div>
+        <div class="card hover center"><div class="icon-badge" style="margin-inline:auto">5</div><h3>5 Tasks</h3><div style="font-size:1.5rem;font-weight:900;color:var(--gold-700)">25,000</div><p class="muted" style="margin:0">$SANTA</p></div>
+        <div class="card hover center"><div class="icon-badge" style="margin-inline:auto">10</div><h3>10 Tasks</h3><div style="font-size:1.5rem;font-weight:900;color:var(--gold-700)">50,000</div><p class="muted" style="margin:0">$SANTA</p></div>
+        <div class="card hover center"><div class="icon-badge" style="margin-inline:auto">20</div><h3>20 Tasks</h3><div style="font-size:1.5rem;font-weight:900;color:var(--gold-700)">100,000</div><p class="muted" style="margin:0">$SANTA</p></div>
+        <div class="card hover center"><div class="icon-badge" style="margin-inline:auto">🎡</div><h3>Daily Spin</h3><div style="font-size:1.5rem;font-weight:900;color:var(--gold-700)">up to 2,500</div><p class="muted" style="margin:0">$SANTA per spin · 5 per day</p></div>
+        <div class="card hover center"><div class="icon-badge" style="margin-inline:auto">👥</div><h3>Referral</h3><div style="font-size:1.5rem;font-weight:900;color:var(--gold-700)">5,000</div><p class="muted" style="margin:0">$SANTA each · max 5 friends</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand" style="margin-bottom:.4rem"><span class="logo">🎅</span> FATHER CHRISTMAS <small style="color:var(--gold-300)">$SANTA · SOLANA</small></div>
+        <p style="margin:0;color:rgba(255,255,255,.6)">SANTA KNOWS WHO'S BEEN GOOD. 🎅🎁</p>
+      </div>
+      <div class="social">
+        <a href="https://x.com/Santa_Christmax" target="_blank" rel="noopener">Official X</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="#join">Join Now</a>
+      </div>
+    </div>
+    <div class="container disclaimer">
+      $SANTA is a community meme token on Solana. Rewards are community incentives. Nothing here is financial advice. Withdrawals unlock 25 December 2026.
+    </div>
+  </footer>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

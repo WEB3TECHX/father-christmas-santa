@@ -1,0 +1,19 @@
+{
+  "name": "father-christmas-santa",
+  "version": "1.0.0",
+  "description": "FATHER CHRISTMAS ($SANTA) - Solana Christmas meme coin community rewards platform",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "create-admin": "node scripts/create-admin.js",
+    "backup": "node scripts/backup-db.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.5.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.1"
+  }
+}
