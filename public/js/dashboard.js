@@ -14,7 +14,7 @@
       ME = data.user;
       renderHeader(data.user);
       renderHistory(data.history);
-      await Promise.all([loadTasks(), loadSpin(), loadReferral(), loadWithdraw()]);
+      await Promise.all([loadTasks(), loadSpin(), loadReferral(), loadContentPosts(), loadWithdraw()]);
     } catch (err) {
       if (err.status === 401) { location.href = '/'; return; }
       SANTA.toast(err.message, 'error');
@@ -38,7 +38,7 @@
   function renderHistory(history) {
     const box = document.getElementById('history-list');
     if (!history || !history.length) { box.innerHTML = '<div class="muted">No rewards yet. Complete a task or spin the wheel to get started!</div>'; return; }
-    const labels = { TASK: '✅ Task reward', REFERRAL: '👥 Referral bonus', SPIN: '🎡 Spin prize' };
+    const labels = { TASK: '✅ Task reward', REFERRAL: '👥 Referral bonus', SPIN: '🎡 Spin prize', CONTENT: '✍️ Content creation' };
     box.innerHTML = history.map((h) => `
       <div class="history-row">
         <div><strong>${labels[h.type] || h.type}</strong><div class="muted" style="font-size:.8rem">${h.description}</div>
@@ -235,6 +235,128 @@
 
   document.getElementById('ref-copy').addEventListener('click', () => SANTA.copy(document.getElementById('ref-code').value));
   document.getElementById('ref-copy-link').addEventListener('click', () => SANTA.copy(document.getElementById('ref-link').value));
+
+  /* ----------------------- Content creation -------------------- */
+  const contentTimers = {};
+  let resetTimer = null;
+  const claimingContent = new Set();
+
+  function clockText(milliseconds) {
+    const total = Math.max(0, Math.ceil(milliseconds / 1000));
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const seconds = total % 60;
+    return `${days}d ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  async function loadContentPosts() {
+    const data = await SANTA.api('/api/content-posts');
+    const quota = document.getElementById('content-post-quota');
+    const reset = document.getElementById('content-post-reset');
+    const button = document.getElementById('content-post-submit');
+    const list = document.getElementById('content-post-list');
+    quota.textContent = `${data.remaining} of ${data.maxPerDay} posts remaining today`;
+    button.disabled = data.remaining <= 0;
+    if (resetTimer) clearInterval(resetTimer);
+    resetTimer = null;
+    if (data.remaining <= 0) {
+      const tick = () => {
+        const remainingMs = data.resetAt - Date.now();
+        if (remainingMs <= 0) {
+          clearInterval(resetTimer);
+          resetTimer = null;
+          loadContentPosts();
+          return;
+        }
+        reset.textContent = `New posts available in ${clockText(remainingMs)} (UTC)`;
+      };
+      resetTimer = setInterval(tick, 1000);
+      tick();
+    } else {
+      reset.textContent = 'Daily limit resets at midnight UTC.';
+    }
+
+    if (!data.posts.length) {
+      list.innerHTML = '<div class="muted">No content posts submitted yet.</div>';
+      return;
+    }
+    list.innerHTML = data.posts.map((post) => {
+      const state = post.status === 'rewarded'
+        ? '5,000 $SANTA credited'
+        : 'Reward countdown starting…';
+      const statusClass = post.status === 'rewarded' ? 'content-post-done' : 'content-post-waiting';
+      return `<article class="content-post" data-content-post="${post.id}">
+        <div class="content-post-row">
+          <a href="${escapeHtml(post.post_url)}" target="_blank" rel="noopener noreferrer">View your X post</a>
+          <strong class="content-post-state ${statusClass}">${state}</strong>
+        </div>
+        <div class="muted content-post-date">${escapeHtml(post.created_at)}</div>
+      </article>`;
+    }).join('');
+
+    data.posts.filter((post) => post.status === 'waiting').forEach(startContentCountdown);
+  }
+
+  function startContentCountdown(post) {
+    if (contentTimers[post.id]) clearInterval(contentTimers[post.id]);
+    const tick = () => {
+      const left = Number(post.ready_at) - Date.now();
+      const card = document.querySelector(`[data-content-post="${post.id}"]`);
+      const state = card?.querySelector('.content-post-state');
+      if (left <= 0) {
+        clearInterval(contentTimers[post.id]);
+        delete contentTimers[post.id];
+        claimContentPost(post.id);
+        return;
+      }
+      if (state) state.textContent = `Reward in ${Math.ceil(left / 1000)}s`;
+    };
+    contentTimers[post.id] = setInterval(tick, 250);
+    tick();
+  }
+
+  async function claimContentPost(postId) {
+    if (claimingContent.has(postId)) return;
+    claimingContent.add(postId);
+    try {
+      const result = await SANTA.api(`/api/content-posts/${postId}/claim`, { method: 'POST' });
+      if (result.credited) {
+        applyUser(result.user);
+        SANTA.toast(`Content post rewarded: +${SANTA.fmt(result.credited)} $SANTA`, 'success');
+        await refreshMe();
+      }
+      await loadContentPosts();
+    } catch (err) {
+      if (err.status === 425) {
+        setTimeout(() => claimContentPost(postId), (err.data?.retry_after || 1) * 1000);
+      } else {
+        SANTA.toast(err.message, 'error');
+      }
+    } finally {
+      claimingContent.delete(postId);
+    }
+  }
+
+  document.getElementById('content-post-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = document.getElementById('content-post-submit');
+    const input = document.getElementById('content-post-url');
+    button.disabled = true;
+    try {
+      await SANTA.api('/api/content-posts', { method: 'POST', body: { post_url: input.value } });
+      input.value = '';
+      SANTA.toast('Post submitted. Your 10-second reward countdown has started.', 'success');
+      await loadContentPosts();
+    } catch (err) {
+      SANTA.toast(err.message, 'error');
+      if (err.status === 429) await loadContentPosts();
+    } finally {
+      button.disabled = false;
+      const quota = await SANTA.api('/api/content-posts').catch(() => null);
+      if (quota) button.disabled = quota.remaining <= 0;
+    }
+  });
 
   /* -------------------------- Withdraw ------------------------ */
   async function loadWithdraw() {

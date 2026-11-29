@@ -64,6 +64,23 @@
         <h3>🎅 SANTA'S TASK</h3>
         <p class="muted" style="font-size:.88rem;margin-bottom:1rem">Open the task link for 10 seconds, then the reward is credited automatically. FOLLOW is one-time; other tasks reopen 48 hours after completion.</p>
         <div id="task-list"><div class="muted">Loading tasks…</div></div>
+        <div class="content-post-panel" id="content-creation">
+          <h3>✍️ Content Creation</h3>
+          <p class="muted">Create a public post about $SANTA, tag <strong>@Santa_Christmax</strong>, and include <strong>#SANTA</strong>. Submit the post link to receive 5,000 $SANTA after a 10-second countdown. Maximum 3 posts per UTC day.</p>
+          <div class="content-post-quota">
+            <strong id="content-post-quota">Loading daily submissions…</strong>
+            <span class="muted" id="content-post-reset"></span>
+          </div>
+          <form id="content-post-form">
+            <div class="field">
+              <label for="content-post-url">Your X post URL</label>
+              <input class="input" id="content-post-url" type="url" inputmode="url" placeholder="https://x.com/username/status/123…" maxlength="500" required />
+            </div>
+            <button class="btn btn-primary" id="content-post-submit" type="submit">SUBMIT POST</button>
+          </form>
+          <p class="hint">Submissions must be public X post links. The app checks the link and timer, but does not automatically read post text or verify hashtags.</p>
+          <div id="content-post-list"><div class="muted">Loading submissions…</div></div>
+        </div>
       </section>
 
       <div style="display:grid;gap:1.3rem">

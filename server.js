@@ -14,6 +14,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const SESSION_TTL = 1000 * 60 * 60 * 24 * 30; // 30 days
 const TASK_COOLDOWN_MS = 48 * 60 * 60 * 1000;
+const MAX_CONTENT_POSTS_PER_DAY = 3;
+const CONTENT_POST_DELAY_MS = TASK_COUNTDOWN_SECONDS * 1000;
 const USER_COOKIE = 'santa_session';
 const ADMIN_COOKIE = 'santa_admin';
 
@@ -72,9 +74,32 @@ async function taskHasCompletion(userId, taskId) {
   return !!(await db.prepare(`SELECT 1 FROM completions WHERE user_id = ? AND task_id = ? LIMIT 1`).get(userId, taskId));
 }
 
+function normalizeXPostUrl(value) {
+  if (typeof value !== 'string') return null;
+  try {
+    const url = new URL(value.trim());
+    const host = url.hostname.toLowerCase();
+    if (url.protocol !== 'https:' || !['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com'].includes(host)) return null;
+    const match = url.pathname.match(/^\/([A-Za-z0-9_]+)\/status\/(\d+)(?:\/.*)?$/i);
+    if (!match) return null;
+    return `https://x.com/${match[1]}/status/${match[2]}`;
+  } catch {
+    return null;
+  }
+}
+
+function nextUtcDayMs() {
+  const now = new Date();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+}
+
 async function publicUser(u) {
   if (!u) return null;
-  const completed = Number((await db.prepare(`SELECT COUNT(*) c FROM completions WHERE user_id = ?`).get(u.id)).c);
+  const completed = Number((await db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM completions WHERE user_id = ?) +
+      (SELECT COUNT(*) FROM content_posts WHERE user_id = ? AND status = 'rewarded') AS c
+  `).get(u.id, u.id)).c);
   const referrals = Number((await db.prepare(`SELECT COUNT(*) c FROM users WHERE referred_by = ?`).get(u.id)).c);
   const spinsToday = Number((await db.prepare(`SELECT COUNT(*) c FROM spins WHERE user_id = ? AND spin_date = ?`).get(u.id, todayKey())).c);
   const rankRow = await db.prepare(`SELECT COUNT(*) c FROM users WHERE balance > ?`).get(u.balance);
@@ -129,7 +154,11 @@ function rateLimit(max, windowMs) {
 
 app.get('/api/stats', asyncHandler(async (req, res) => {
   const members = (await db.prepare(`SELECT COUNT(*) c FROM users`).get()).c;
-  const completed = (await db.prepare(`SELECT COUNT(*) c FROM completions`).get()).c;
+  const completed = (await db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM completions) +
+      (SELECT COUNT(*) FROM content_posts WHERE status = 'rewarded') AS c
+  `).get()).c;
   const rewards = (await db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE amount > 0`).get()).s;
   const spins = (await db.prepare(`SELECT COUNT(*) c FROM spins`).get()).c;
   res.json({ members, completed, rewards, spins, rewardPerTask: REWARD_PER_TASK });
@@ -307,6 +336,102 @@ app.post('/api/tasks/:id/complete', requireUser, asyncHandler(async (req, res) =
   res.json({ credited: result.credited, user: await publicUser(u) });
 }));
 
+/* ---------------------- Community content -------------------------- */
+
+app.get('/api/content-posts', requireUser, asyncHandler(async (req, res) => {
+  const day = todayKey();
+  const [posts, count] = await Promise.all([
+    db.prepare(`SELECT id, post_url, day_key, status, ready_at, created_at
+                FROM content_posts WHERE user_id = ? ORDER BY id DESC LIMIT 30`).all(req.user.id),
+    db.prepare(`SELECT COUNT(*) c FROM content_posts WHERE user_id = ? AND day_key = ?`).get(req.user.id, day),
+  ]);
+  const used = Number(count.c);
+  res.json({
+    posts,
+    used,
+    remaining: Math.max(0, MAX_CONTENT_POSTS_PER_DAY - used),
+    maxPerDay: MAX_CONTENT_POSTS_PER_DAY,
+    reward: REWARD_PER_TASK,
+    delaySeconds: TASK_COUNTDOWN_SECONDS,
+    resetAt: nextUtcDayMs(),
+  });
+}));
+
+app.post('/api/content-posts', requireUser, rateLimit(10, 60_000), asyncHandler(async (req, res) => {
+  const postUrl = normalizeXPostUrl(req.body?.post_url);
+  if (!postUrl) {
+    return res.status(400).json({ error: 'Submit a public X post URL in the format x.com/username/status/123.' });
+  }
+
+  const day = todayKey();
+  const now = Date.now();
+  const result = await db.transaction(async () => {
+    const user = await db.prepare(`SELECT id FROM users WHERE id = ? FOR UPDATE`).get(req.user.id);
+    if (!user) return { missingUser: true };
+    const used = Number((await db.prepare(`SELECT COUNT(*) c FROM content_posts WHERE user_id = ? AND day_key = ?`)
+      .get(req.user.id, day)).c);
+    if (used >= MAX_CONTENT_POSTS_PER_DAY) return { limitReached: true, used };
+
+    const inserted = await db.prepare(`
+      INSERT INTO content_posts (user_id, post_url, day_key, status, ready_at)
+      VALUES (?,?,?,'waiting',?)
+      ON CONFLICT(post_url) DO NOTHING
+      RETURNING id
+    `).run(req.user.id, postUrl, day, now + CONTENT_POST_DELAY_MS);
+    if (!inserted.row?.id) return { duplicate: true };
+    return { id: inserted.row.id, used: used + 1 };
+  })();
+
+  if (result.missingUser) return res.status(401).json({ error: 'Account not found.' });
+  if (result.limitReached) return res.status(429).json({ error: 'You have submitted all 3 posts for today.', resetAt: nextUtcDayMs() });
+  if (result.duplicate) return res.status(409).json({ error: 'This X post has already been submitted.' });
+
+  const post = await db.prepare(`SELECT id, post_url, day_key, status, ready_at, created_at
+                                 FROM content_posts WHERE id = ?`).get(result.id);
+  res.status(201).json({
+    post,
+    used: result.used,
+    remaining: Math.max(0, MAX_CONTENT_POSTS_PER_DAY - result.used),
+    resetAt: nextUtcDayMs(),
+  });
+}));
+
+app.post('/api/content-posts/:id/claim', requireUser, asyncHandler(async (req, res) => {
+  const result = await db.transaction(async () => {
+    const user = await db.prepare(`SELECT id FROM users WHERE id = ? FOR UPDATE`).get(req.user.id);
+    if (!user) return { missingUser: true };
+    const post = await db.prepare(`SELECT id, status, ready_at FROM content_posts
+                                  WHERE id = ? AND user_id = ? FOR UPDATE`).get(req.params.id, req.user.id);
+    if (!post) return { missingPost: true };
+    if (post.status === 'rewarded') return { alreadyRewarded: true };
+
+    const readyAt = Number(post.ready_at);
+    if (Date.now() < readyAt) return { wait: Math.ceil((readyAt - Date.now()) / 1000) };
+
+    const updated = await db.prepare(`
+      UPDATE content_posts SET status = 'rewarded', rewarded_at = CURRENT_TIMESTAMP
+      WHERE id = ? AND user_id = ? AND status = 'waiting'
+    `).run(post.id, req.user.id);
+    if (!updated.changes) return { alreadyRewarded: true };
+
+    await db.prepare(`UPDATE users SET balance = balance + ? WHERE id = ?`).run(REWARD_PER_TASK, req.user.id);
+    await db.prepare(`INSERT INTO transactions (user_id, amount, type, description) VALUES (?,?,?,?)`)
+      .run(req.user.id, REWARD_PER_TASK, 'CONTENT', `Content creation: ${post.id}`);
+    return { credited: REWARD_PER_TASK };
+  })();
+
+  if (result.missingUser) return res.status(401).json({ error: 'Account not found.' });
+  if (result.missingPost) return res.status(404).json({ error: 'Content post not found.' });
+  if (result.wait) return res.status(425).json({ error: `Wait ${result.wait} seconds before claiming.`, retry_after: result.wait });
+
+  const u = await db.prepare(`SELECT * FROM users WHERE id = ?`).get(req.user.id);
+  res.json({
+    credited: result.credited || 0,
+    alreadyRewarded: !!result.alreadyRewarded,
+    user: await publicUser(u),
+  });
+}));
+
 /* ---------------------------- Spin --------------------------------- */
 
 const SPIN_TABLE = [
@@ -367,7 +492,8 @@ app.get('/api/leaderboard', asyncHandler(async (req, res) => {
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
   const rows = await db.prepare(`
     SELECT u.id, u.x_username, u.balance,
-           (SELECT COUNT(*) FROM completions c WHERE c.user_id = u.id) AS tasks
+           (SELECT COUNT(*) FROM completions c WHERE c.user_id = u.id) +
+           (SELECT COUNT(*) FROM content_posts cp WHERE cp.user_id = u.id AND cp.status = 'rewarded') AS tasks
     FROM users u ORDER BY u.balance DESC, u.id ASC LIMIT ?
   `).all(limit);
   const list = rows.map((r, i) => ({ rank: i + 1, ...r }));
@@ -415,7 +541,11 @@ app.get('/api/admin/session', requireAdmin, (req, res) => res.json({ admin: req.
 
 app.get('/api/admin/overview', requireAdmin, asyncHandler(async (req, res) => {
   const members = (await db.prepare(`SELECT COUNT(*) c FROM users`).get()).c;
-  const completed = (await db.prepare(`SELECT COUNT(*) c FROM completions`).get()).c;
+  const completed = (await db.prepare(`
+    SELECT
+      (SELECT COUNT(*) FROM completions) +
+      (SELECT COUNT(*) FROM content_posts WHERE status = 'rewarded') AS c
+  `).get()).c;
   const rewards = (await db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM transactions WHERE amount > 0`).get()).s;
   const spins = (await db.prepare(`SELECT COUNT(*) c FROM spins`).get()).c;
   const activeTasks = (await db.prepare(`SELECT COUNT(*) c FROM tasks WHERE active = 1`).get()).c;
@@ -486,7 +616,8 @@ app.delete('/api/admin/tasks/:id', requireAdmin, asyncHandler(async (req, res) =
 app.get('/api/admin/users', requireAdmin, asyncHandler(async (req, res) => {
   const users = await db.prepare(`
     SELECT u.id, u.x_username, u.wallet_address, u.balance, u.referral_code, u.created_at,
-           (SELECT COUNT(*) FROM completions c WHERE c.user_id = u.id) AS tasks,
+           (SELECT COUNT(*) FROM completions c WHERE c.user_id = u.id) +
+           (SELECT COUNT(*) FROM content_posts cp WHERE cp.user_id = u.id AND cp.status = 'rewarded') AS tasks,
            (SELECT COUNT(*) FROM users r WHERE r.referred_by = u.id) AS referrals
     FROM users u ORDER BY u.balance DESC LIMIT 500
   `).all();
