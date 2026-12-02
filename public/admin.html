@@ -68,6 +68,7 @@
             <div class="field">
               <label for="t-type">Task type</label>
               <select id="t-type">
+                <option value="">Blank / custom</option>
                 <option value="FOLLOW">FOLLOW</option>
                 <option value="LIKE">LIKE</option>
                 <option value="COMMENT">COMMENT</option>
@@ -76,7 +77,7 @@
             </div>
             <div class="field">
               <label for="t-reward">Reward ($SANTA)</label>
-              <input class="input" id="t-reward" type="number" value="5000" min="1" required />
+              <input class="input" id="t-reward" type="number" value="5000" min="1" step="1" required />
             </div>
           </div>
           <div class="field"><label for="t-title">Task title</label><input class="input" id="t-title" placeholder="e.g. Follow @Santa_Christmax" required /></div>

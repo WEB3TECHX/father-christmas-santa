@@ -53,7 +53,7 @@
       <div class="admin-task">
         <div class="row">
           <div style="min-width:0">
-            <span class="type-pill">${t.type}</span>
+            ${t.type ? `<span class="type-pill">${t.type}</span>` : ''}
             <span class="task-status ${t.active ? 'badge-on status-done' : 'badge-off status-open'}">${t.active ? 'Active' : 'Inactive'}</span>
             <h4 style="margin:.35rem 0 .2rem">${escapeHtml(t.title)}</h4>
             <div class="muted" style="font-size:.82rem">${escapeHtml(t.description || '')}</div>

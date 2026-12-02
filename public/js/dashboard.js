@@ -83,7 +83,7 @@
       <div class="task-item">
         <div class="task-icon">${icon}</div>
         <div class="task-main">
-          <span class="type-pill">${t.type}</span>
+          ${t.type ? `<span class="type-pill">${t.type}</span>` : ''}
           <h4>${escapeHtml(t.title)}</h4>
           <p class="muted">${escapeHtml(t.description)}</p>
           <div class="task-reward">${SANTA.fmt(t.reward)} $SANTA</div>

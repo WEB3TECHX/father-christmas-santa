@@ -16,6 +16,7 @@ const SESSION_TTL = 1000 * 60 * 60 * 24 * 30; // 30 days
 const TASK_COOLDOWN_MS = 48 * 60 * 60 * 1000;
 const MAX_CONTENT_POSTS_PER_DAY = 3;
 const CONTENT_POST_DELAY_MS = TASK_COUNTDOWN_SECONDS * 1000;
+const MAX_TASK_REWARD = 1_000_000_000;
 const USER_COOKIE = 'santa_session';
 const ADMIN_COOKIE = 'santa_admin';
 
@@ -316,7 +317,7 @@ app.post('/api/tasks/:id/complete', requireUser, asyncHandler(async (req, res) =
     if (task.type === 'FOLLOW' && await taskHasCompletion(req.user.id, task.id)) return { already: true };
     const cooldownUntil = task.type === 'FOLLOW' ? null : await taskCooldownUntil(req.user.id, task.id);
     if (cooldownUntil) return { cooldownUntil };
-    const reward = REWARD_PER_TASK;
+    const reward = Number(task.reward) || REWARD_PER_TASK;
     await db.prepare(`INSERT INTO completions (user_id, task_id, reward) VALUES (?,?,?)`).run(req.user.id, task.id, reward);
     await db.prepare(`UPDATE users SET balance = balance + ? WHERE id = ?`).run(reward, req.user.id);
     await db.prepare(`INSERT INTO transactions (user_id, amount, type, description) VALUES (?,?,?,?)`)
@@ -562,17 +563,21 @@ app.get('/api/admin/tasks', requireAdmin, asyncHandler(async (req, res) => {
 }));
 
 function validateTask(body) {
-  const type = String(body?.type || '').toUpperCase();
-  if (!['FOLLOW', 'LIKE', 'COMMENT', 'RETWEET'].includes(type)) return { error: 'Task type must be FOLLOW, LIKE, COMMENT or RETWEET.' };
+  const type = String(body?.type || '').trim().toUpperCase();
+  if (!['', 'FOLLOW', 'LIKE', 'COMMENT', 'RETWEET'].includes(type)) return { error: 'Task type must be blank, FOLLOW, LIKE, COMMENT or RETWEET.' };
   const title = String(body?.title || '').trim();
   if (!title) return { error: 'Task title is required.' };
   const link = String(body?.link || '').trim();
   if (!/^https?:\/\/.+/i.test(link)) return { error: 'A valid task link (http/https) is required.' };
+  const reward = Number.parseInt(body?.reward, 10);
+  if (!Number.isInteger(reward) || reward < 1 || reward > MAX_TASK_REWARD) {
+    return { error: `Reward must be a whole number between 1 and ${MAX_TASK_REWARD.toLocaleString('en-US')} $SANTA.` };
+  }
   return {
     value: {
       type, title,
       description: String(body?.description || '').trim(),
-      link, reward: REWARD_PER_TASK,
+      link, reward,
       active: body?.active ? 1 : 0,
     },
   };
