@@ -17,7 +17,7 @@
       <div class="nav-links">
         <a href="#tasks">Tasks</a>
         <a href="#spin">Spin</a>
-        <a href="#referral">Referral</a>
+        <a href="#referral">Jackpot</a>
         <a href="/leaderboard">Leaderboard</a>
         <a href="#" onclick="santaLogout();return false;">Sign out</a>
       </div>
@@ -40,7 +40,7 @@
       <div class="chips">
         <div class="chip">🏆 Leaderboard rank <strong>#<span id="d-rank">—</span></strong></div>
         <div class="chip">✅ Tasks completed <strong id="d-tasks">0</strong></div>
-        <div class="chip">👥 Referrals <strong><span id="d-ref">0</span>/5</strong></div>
+        <div class="chip">👥 Referrals <strong><span id="d-ref">0</span>/<span id="d-ref-goal">15</span></strong></div>
         <div class="chip">🎡 Spins left today <strong id="d-spins">5</strong></div>
       </div>
     </section>
@@ -56,6 +56,38 @@
         <div class="cd-unit"><div class="v" id="cd-s">--</div><div class="u">Secs</div></div>
       </div>
       <button class="btn btn-gold btn-block" id="withdraw-btn" disabled>Withdraw $SANTA — Locked until 25 Dec 2026</button>
+    </section>
+
+    <!-- REFERRAL JACKPOT -->
+    <section class="jackpot-hero" id="referral">
+      <div class="jackpot-stars">✦ ✦ ✦</div>
+      <div class="jackpot-tag">🎰 REFERRAL JACKPOT</div>
+      <div class="jackpot-headline">Refer <span>15 friends</span> — win</div>
+      <div class="jackpot-amount">500,000 <small>$SANTA</small></div>
+      <p class="jackpot-sub">Share your link below. Once 15 friends join with your code, the jackpot is credited to your dashboard automatically.</p>
+      <div class="jackpot-bar"><div class="jackpot-fill" id="ref-fill"></div></div>
+      <div class="jackpot-progress">
+        <span id="ref-progress">0 / 15 referrals</span>
+        <span id="ref-left">15 to go</span>
+      </div>
+      <div class="jackpot-claimed" id="ref-claimed" hidden>🎉 Jackpot claimed! 500,000 $SANTA is in your balance.</div>
+      <div class="jackpot-fields">
+        <div class="field">
+          <label>Your referral code</label>
+          <div class="copy-row">
+            <input class="input" id="ref-code" readonly value="—" />
+            <button class="btn btn-gold btn-sm" id="ref-copy">Copy</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Your invite link</label>
+          <div class="copy-row">
+            <input class="input" id="ref-link" readonly value="—" />
+            <button class="btn btn-gold btn-sm" id="ref-copy-link">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div id="ref-list" class="jackpot-list"></div>
     </section>
 
     <div class="dash-grid" style="margin-top:1.3rem">
@@ -95,28 +127,6 @@
           <div class="spin-result" id="spin-result"></div>
           <button class="btn btn-primary btn-block" id="spin-btn" style="margin-top:.6rem">SPIN NOW</button>
           <p class="hint" style="margin-top:.6rem" id="spin-left">5 spins left today</p>
-        </section>
-
-        <!-- REFERRAL -->
-        <section class="panel" id="referral">
-          <h3>👥 Refer Friends</h3>
-          <p class="muted" style="font-size:.88rem">Earn <strong>5,000 $SANTA</strong> for each friend who joins with your code. Maximum <strong>5 referrals</strong> per account.</p>
-          <div class="field">
-            <label>Your referral code</label>
-            <div class="copy-row">
-              <input class="input" id="ref-code" readonly value="—" />
-              <button class="btn btn-ghost btn-sm" id="ref-copy">Copy</button>
-            </div>
-          </div>
-          <div class="field">
-            <label>Your invite link</label>
-            <div class="copy-row">
-              <input class="input" id="ref-link" readonly value="—" />
-              <button class="btn btn-ghost btn-sm" id="ref-copy-link">Copy</button>
-            </div>
-          </div>
-          <div class="hint" id="ref-status">0 / 5 referrals used</div>
-          <div id="ref-list" style="margin-top:.7rem"></div>
         </section>
       </div>
     </div>

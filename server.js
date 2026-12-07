@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import db from './db.js';
 import {
-  REWARD_PER_TASK, REWARD_PER_REFERRAL, MAX_REFERRALS,
+  REWARD_PER_TASK, REFERRAL_JACKPOT_GOAL, REFERRAL_JACKPOT_REWARD,
   MAX_SPINS_PER_DAY, MAX_SPIN_PRIZE, TASK_COUNTDOWN_SECONDS, WITHDRAW_UNLOCK,
   isValidSolanaAddress, normalizeXUsername, hashPassword, verifyPassword,
   generateReferralCode, generateToken, todayKey,
@@ -102,6 +102,7 @@ async function publicUser(u) {
       (SELECT COUNT(*) FROM content_posts WHERE user_id = ? AND status = 'rewarded') AS c
   `).get(u.id, u.id)).c);
   const referrals = Number((await db.prepare(`SELECT COUNT(*) c FROM users WHERE referred_by = ?`).get(u.id)).c);
+  const jackpotClaimed = Number((await db.prepare(`SELECT COUNT(*) c FROM transactions WHERE user_id = ? AND type = 'REFERRAL_JACKPOT'`).get(u.id)).c) > 0;
   const spinsToday = Number((await db.prepare(`SELECT COUNT(*) c FROM spins WHERE user_id = ? AND spin_date = ?`).get(u.id, todayKey())).c);
   const rankRow = await db.prepare(`SELECT COUNT(*) c FROM users WHERE balance > ?`).get(u.balance);
   return {
@@ -111,12 +112,31 @@ async function publicUser(u) {
     balance: u.balance,
     referral_code: u.referral_code,
     referral_count: referrals,
-    max_referrals: MAX_REFERRALS,
+    referral_goal: REFERRAL_JACKPOT_GOAL,
+    referral_jackpot: REFERRAL_JACKPOT_REWARD,
+    referral_jackpot_claimed: jackpotClaimed,
     tasks_completed: completed,
     spins_remaining: Math.max(0, MAX_SPINS_PER_DAY - spinsToday),
     rank: Number(rankRow.c) + 1,
     created_at: u.created_at,
   };
+}
+
+/**
+ * Credit the one-time referral jackpot once a user reaches the goal.
+ * Must run inside an existing transaction (the caller owns the atomicity).
+ * Returns the reward amount if newly credited, otherwise null.
+ */
+async function awardReferralJackpotIfEligible(userId) {
+  if (!userId) return null;
+  const already = Number((await db.prepare(`SELECT COUNT(*) c FROM transactions WHERE user_id = ? AND type = 'REFERRAL_JACKPOT'`).get(userId)).c);
+  if (already > 0) return null;
+  const count = Number((await db.prepare(`SELECT COUNT(*) c FROM users WHERE referred_by = ?`).get(userId)).c);
+  if (count < REFERRAL_JACKPOT_GOAL) return null;
+  await db.prepare(`UPDATE users SET balance = balance + ? WHERE id = ?`).run(REFERRAL_JACKPOT_REWARD, userId);
+  await db.prepare(`INSERT INTO transactions (user_id, amount, type, description) VALUES (?,?,?,?)`)
+    .run(userId, REFERRAL_JACKPOT_REWARD, 'REFERRAL_JACKPOT', `Referral jackpot: ${REFERRAL_JACKPOT_GOAL} friends joined!`);
+  return REFERRAL_JACKPOT_REWARD;
 }
 
 const requireUser = asyncHandler(async (req, res, next) => {
@@ -168,8 +188,8 @@ app.get('/api/stats', asyncHandler(async (req, res) => {
 app.get('/api/config', (req, res) => {
   res.json({
     rewardPerTask: REWARD_PER_TASK,
-    rewardPerReferral: REWARD_PER_REFERRAL,
-    maxReferrals: MAX_REFERRALS,
+    referralJackpotGoal: REFERRAL_JACKPOT_GOAL,
+    referralJackpotReward: REFERRAL_JACKPOT_REWARD,
     maxSpinsPerDay: MAX_SPINS_PER_DAY,
     maxSpinPrize: MAX_SPIN_PRIZE,
     countdownSeconds: TASK_COUNTDOWN_SECONDS,
@@ -206,13 +226,8 @@ app.post('/api/register', rateLimit(20, 60_000), asyncHandler(async (req, res) =
     if (refCode) {
       const r = await db.prepare(`SELECT * FROM users WHERE referral_code = ? FOR UPDATE`).get(refCode);
       if (r && r.id !== userId) {
-        const count = (await db.prepare(`SELECT COUNT(*) c FROM users WHERE referred_by = ?`).get(r.id)).c;
-        if (count < MAX_REFERRALS) {
-          await db.prepare(`UPDATE users SET referred_by = ? WHERE id = ?`).run(r.id, userId);
-          await db.prepare(`UPDATE users SET balance = balance + ? WHERE id = ?`).run(REWARD_PER_REFERRAL, r.id);
-          await db.prepare(`INSERT INTO transactions (user_id, amount, type, description) VALUES (?,?,?,?)`)
-            .run(r.id, REWARD_PER_REFERRAL, 'REFERRAL', `Referral bonus: @${username}`);
-        }
+        await db.prepare(`UPDATE users SET referred_by = ? WHERE id = ?`).run(r.id, userId);
+        await awardReferralJackpotIfEligible(r.id);
       }
     }
     return userId;
@@ -477,12 +492,16 @@ app.post('/api/spin', requireUser, asyncHandler(async (req, res) => {
 /* -------------------------- Referral ------------------------------- */
 
 app.get('/api/referral', requireUser, asyncHandler(async (req, res) => {
+  // Opportunistically pay the jackpot if the goal was already reached.
+  await db.transaction(async () => { await awardReferralJackpotIfEligible(req.user.id); })();
   const referrals = await db.prepare(`SELECT x_username, created_at FROM users WHERE referred_by = ? ORDER BY id DESC`).all(req.user.id);
+  const claimed = Number((await db.prepare(`SELECT COUNT(*) c FROM transactions WHERE user_id = ? AND type = 'REFERRAL_JACKPOT'`).get(req.user.id)).c) > 0;
   res.json({
     code: req.user.referral_code,
     count: referrals.length,
-    max: MAX_REFERRALS,
-    reward: REWARD_PER_REFERRAL,
+    goal: REFERRAL_JACKPOT_GOAL,
+    jackpot: REFERRAL_JACKPOT_REWARD,
+    claimed,
     referrals,
   });
 }));

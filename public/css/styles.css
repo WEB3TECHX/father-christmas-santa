@@ -709,3 +709,73 @@ body { background: #fbf8f1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ------------------------ Referral jackpot ------------------------ */
+.jackpot-hero {
+  position: relative;
+  overflow: hidden;
+  margin-top: 1.3rem;
+  padding: 1.8rem 1.4rem 1.5rem;
+  border-radius: 24px;
+  text-align: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(240,216,120,.32), transparent 45%),
+    radial-gradient(circle at 88% 100%, rgba(224,31,61,.42), transparent 52%),
+    linear-gradient(150deg, #2a1013 0%, #6d0a1c 55%, #37060f 100%);
+  box-shadow: 0 22px 48px rgba(122,13,31,.35), inset 0 0 0 1px rgba(240,216,120,.25);
+}
+.jackpot-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: .5;
+  pointer-events: none;
+}
+.jackpot-stars { position: relative; color: var(--gold-300); letter-spacing: .5em; font-size: .85rem; }
+.jackpot-tag {
+  position: relative;
+  display: inline-block;
+  margin-top: .4rem;
+  padding: .34rem .9rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--gold-300), var(--gold-500));
+  color: #4a0713;
+  font-weight: 900;
+  letter-spacing: .16em;
+  font-size: .7rem;
+  box-shadow: 0 6px 18px rgba(212,175,55,.4);
+}
+.jackpot-headline { position: relative; margin-top: .9rem; font-size: clamp(1rem, 3.6vw, 1.25rem); font-weight: 700; color: rgba(255,255,255,.92); }
+.jackpot-headline span { color: var(--gold-300); }
+.jackpot-amount {
+  position: relative;
+  margin: .35rem 0 .3rem;
+  font-size: clamp(2.5rem, 12vw, 4.4rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1;
+  background: linear-gradient(120deg, #fff 5%, var(--gold-300) 45%, var(--gold-500) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 26px rgba(212,175,55,.35));
+  animation: jackpotPulse 2.6s ease-in-out infinite;
+}
+.jackpot-amount small { font-size: .32em; letter-spacing: .04em; color: var(--gold-300); -webkit-text-fill-color: var(--gold-300); }
+@keyframes jackpotPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.jackpot-sub { position: relative; margin: .2rem auto 1.1rem; max-width: 36ch; font-size: .88rem; color: rgba(255,255,255,.82); }
+.jackpot-bar { position: relative; height: 14px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.jackpot-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--gold-500), var(--gold-300), #fff); transition: width .6s ease; box-shadow: 0 0 16px rgba(240,216,120,.7); }
+.jackpot-progress { position: relative; display: flex; justify-content: space-between; gap: .6rem; margin-top: .5rem; font-size: .78rem; font-weight: 700; color: var(--gold-300); }
+.jackpot-claimed { position: relative; margin-top: .9rem; padding: .6rem .8rem; border-radius: 12px; background: rgba(15,138,77,.25); border: 1px solid rgba(240,216,120,.5); font-weight: 700; font-size: .85rem; }
+.jackpot-fields { position: relative; display: grid; gap: .7rem; margin-top: 1.2rem; text-align: left; }
+.jackpot-fields label { color: rgba(255,255,255,.75); }
+.jackpot-fields .input { background: rgba(255,255,255,.96); }
+.jackpot-list { position: relative; margin-top: .9rem; text-align: left; }
+.jackpot-list .muted { color: rgba(255,255,255,.7); }
+.jackpot-row { display: flex; justify-content: space-between; gap: .6rem; padding: .5rem .2rem; border-bottom: 1px solid rgba(255,255,255,.12); font-size: .85rem; }
+.jackpot-row:last-child { border-bottom: 0; }
+.jackpot-row .muted { color: rgba(255,255,255,.6); }

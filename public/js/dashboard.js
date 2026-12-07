@@ -38,7 +38,7 @@
   function renderHistory(history) {
     const box = document.getElementById('history-list');
     if (!history || !history.length) { box.innerHTML = '<div class="muted">No rewards yet. Complete a task or spin the wheel to get started!</div>'; return; }
-    const labels = { TASK: '✅ Task reward', REFERRAL: '👥 Referral bonus', SPIN: '🎡 Spin prize', CONTENT: '✍️ Content creation' };
+    const labels = { TASK: '✅ Task reward', REFERRAL: '👥 Referral bonus', REFERRAL_JACKPOT: '🎰 Referral jackpot', SPIN: '🎡 Spin prize', CONTENT: '✍️ Content creation' };
     box.innerHTML = history.map((h) => `
       <div class="history-row">
         <div><strong>${labels[h.type] || h.type}</strong><div class="muted" style="font-size:.8rem">${h.description}</div>
@@ -225,12 +225,19 @@
     const r = await SANTA.api('/api/referral');
     document.getElementById('ref-code').value = r.code;
     document.getElementById('ref-link').value = `${location.origin}/?ref=${r.code}#join`;
-    set('ref-status', `${r.count} / ${r.max} referrals used · ${SANTA.fmt(r.reward)} $SANTA each`);
     set('d-ref', r.count);
+    set('d-ref-goal', r.goal);
+    set('ref-progress', `${r.count} / ${r.goal} referrals`);
+    set('ref-left', r.count >= r.goal ? 'Goal reached!' : `${r.goal - r.count} to go`);
+    const pct = Math.min(100, Math.round((r.count / r.goal) * 100));
+    const fill = document.getElementById('ref-fill');
+    if (fill) fill.style.width = `${pct}%`;
+    const claimed = document.getElementById('ref-claimed');
+    if (claimed) claimed.hidden = !r.claimed;
     const list = document.getElementById('ref-list');
     list.innerHTML = r.referrals.length
-      ? r.referrals.map((x) => `<div class="history-row"><div>@${x.x_username}</div><div class="muted" style="font-size:.78rem">${x.created_at}</div></div>`).join('')
-      : '<div class="muted" style="font-size:.82rem">No referrals yet — share your link to earn 5,000 $SANTA per friend!</div>';
+      ? r.referrals.map((x) => `<div class="jackpot-row"><span>@${x.x_username}</span><span class="muted">${x.created_at}</span></div>`).join('')
+      : '<div class="muted" style="font-size:.82rem">No referrals yet — share your link and start stacking them up! 🎁</div>';
   }
 
   document.getElementById('ref-copy').addEventListener('click', () => SANTA.copy(document.getElementById('ref-code').value));
