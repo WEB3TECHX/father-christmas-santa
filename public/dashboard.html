@@ -48,14 +48,48 @@
     <!-- WITHDRAW -->
     <section class="panel" style="margin-top:1.3rem;background:linear-gradient(150deg,#2a1013,#4a0713);border:0;color:#fff">
       <h3 style="color:#fff">🔒 Withdraw Funds</h3>
-      <p style="color:rgba(255,255,255,.8);margin-bottom:.6rem">Withdrawals unlock on <strong style="color:var(--gold-300)">25 December 2026</strong>. Rewards keep accumulating until then.</p>
-      <div class="countdown">
+      <p id="wd-locked-note" style="color:rgba(255,255,255,.8);margin-bottom:.6rem">Withdrawals unlock on <strong style="color:var(--gold-300)">25 December 2026</strong>. Rewards keep accumulating until then.</p>
+      <div class="countdown" id="wd-unlock-countdown">
         <div class="cd-unit"><div class="v" id="cd-d">--</div><div class="u">Days</div></div>
         <div class="cd-unit"><div class="v" id="cd-h">--</div><div class="u">Hours</div></div>
         <div class="cd-unit"><div class="v" id="cd-m">--</div><div class="u">Mins</div></div>
         <div class="cd-unit"><div class="v" id="cd-s">--</div><div class="u">Secs</div></div>
       </div>
+
+      <!-- Withdrawal session (shown once unlocked) -->
+      <div id="wd-session" hidden>
+        <div class="wd-box">
+          <div class="wd-label">Official $SANTA Contract Address</div>
+          <div class="copy-row">
+            <input class="input" id="wd-mint" readonly value="Not configured yet" />
+            <button class="btn btn-gold btn-sm" id="wd-copy-mint">Copy</button>
+          </div>
+        </div>
+        <div class="wd-box">
+          <div class="wd-label">Your connected wallet</div>
+          <div class="wd-mono" id="wd-wallet">—</div>
+        </div>
+        <div class="wd-box">
+          <div class="wd-label">Live $SANTA balance in wallet
+            <button class="btn btn-ghost btn-sm" id="wd-refresh" style="float:right;margin-top:-.2rem">↻ Refresh</button>
+          </div>
+          <div class="wd-balance"><span id="wd-santa-balance">—</span> <small>$SANTA</small></div>
+          <div class="wd-hint" id="wd-requirement">Requires a minimum holding of $SANTA (~$5) to claim.</div>
+        </div>
+        <div class="wd-box">
+          <div class="wd-label">Snapshot in</div>
+          <div class="countdown" style="margin:.5rem 0 0">
+            <div class="cd-unit"><div class="v" id="snap-d">--</div><div class="u">Days</div></div>
+            <div class="cd-unit"><div class="v" id="snap-h">--</div><div class="u">Hours</div></div>
+            <div class="cd-unit"><div class="v" id="snap-m">--</div><div class="u">Mins</div></div>
+            <div class="cd-unit"><div class="v" id="snap-s">--</div><div class="u">Secs</div></div>
+          </div>
+        </div>
+        <div class="wd-warning">⚠️ <span id="wd-notice">CLAIMING IS 100% GAS-FREE.</span></div>
+      </div>
+
       <button class="btn btn-gold btn-block" id="withdraw-btn" disabled>Withdraw $SANTA — Locked until 25 Dec 2026</button>
+      <div class="wd-status" id="wd-status" hidden></div>
     </section>
 
     <!-- REFERRAL JACKPOT -->

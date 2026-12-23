@@ -368,17 +368,98 @@
   /* -------------------------- Withdraw ------------------------ */
   async function loadWithdraw() {
     const w = await SANTA.api('/api/withdraw');
-    const els = {
-      days: document.getElementById('cd-d'),
-      hours: document.getElementById('cd-h'),
-      mins: document.getElementById('cd-m'),
-      secs: document.getElementById('cd-s'),
-    };
-    const unlockMs = Date.parse(w.unlockAt);
     const btn = document.getElementById('withdraw-btn');
-    const enable = () => { btn.disabled = false; btn.textContent = `WITHDRAW ${SANTA.fmt(w.balance)} $SANTA`; };
-    if (w.unlocked) enable();
-    SANTA.countdown(unlockMs, els, enable);
+
+    if (!w.unlocked) {
+      document.getElementById('wd-locked-note').hidden = false;
+      document.getElementById('wd-unlock-countdown').hidden = false;
+      document.getElementById('wd-session').hidden = true;
+      btn.disabled = true;
+      btn.textContent = 'Withdraw $SANTA — Locked until 25 Dec 2026';
+      SANTA.countdown(Date.parse(w.unlockAt), {
+        days: document.getElementById('cd-d'),
+        hours: document.getElementById('cd-h'),
+        mins: document.getElementById('cd-m'),
+        secs: document.getElementById('cd-s'),
+      }, () => loadWithdraw());
+      return;
+    }
+    activateWithdrawSession(w);
+  }
+
+  let withdrawBound = false;
+  function activateWithdrawSession(w) {
+    document.getElementById('wd-locked-note').hidden = true;
+    document.getElementById('wd-unlock-countdown').hidden = true;
+    document.getElementById('wd-session').hidden = false;
+
+    const mint = document.getElementById('wd-mint');
+    mint.value = w.contractAddress || 'Not configured yet';
+    document.getElementById('wd-wallet').textContent = w.wallet;
+    set('wd-notice', w.notice);
+
+    const balanceEl = document.getElementById('wd-santa-balance');
+    balanceEl.textContent = w.verified ? SANTA.fmt(Math.floor(w.santaBalance)) : 'Unavailable';
+
+    const holdsEnough = w.verified && w.santaBalance >= w.minTokens;
+    document.getElementById('wd-requirement').textContent = w.closed
+      ? 'The withdrawal eligibility window has closed.'
+      : holdsEnough
+        ? `✅ You hold enough $SANTA to qualify (minimum ${SANTA.fmt(w.minTokens)}).`
+        : `Requires a minimum holding of ${SANTA.fmt(w.minTokens)} $SANTA (~$5) to claim.`;
+
+    SANTA.countdown(Date.parse(w.snapshotAt), {
+      days: document.getElementById('snap-d'),
+      hours: document.getElementById('snap-h'),
+      mins: document.getElementById('snap-m'),
+      secs: document.getElementById('snap-s'),
+    });
+
+    const status = document.getElementById('wd-status');
+    if (w.status === 'pending') {
+      status.hidden = false;
+      status.textContent = '⏳ Withdrawal Pending – Check Your Wallet.';
+      document.getElementById('withdraw-btn').disabled = true;
+      document.getElementById('withdraw-btn').textContent = 'Withdrawal Pending';
+    } else if (w.eligible) {
+      status.hidden = true;
+      document.getElementById('withdraw-btn').disabled = false;
+      document.getElementById('withdraw-btn').textContent = `WITHDRAW ${SANTA.fmt(w.balance)} $SANTA`;
+    } else {
+      status.hidden = true;
+      document.getElementById('withdraw-btn').disabled = true;
+      document.getElementById('withdraw-btn').textContent = w.closed
+        ? 'Withdrawal window closed'
+        : !w.contractAddress
+          ? 'Contract address not configured'
+          : 'Hold the minimum $SANTA to withdraw';
+    }
+
+    if (withdrawBound) return;
+    withdrawBound = true;
+    document.getElementById('withdraw-btn').addEventListener('click', submitWithdraw);
+    document.getElementById('wd-refresh').addEventListener('click', loadWithdraw);
+    document.getElementById('wd-copy-mint').addEventListener('click', () => {
+      const v = document.getElementById('wd-mint').value;
+      if (v && v !== 'Not configured yet') SANTA.copy(v);
+    });
+  }
+
+  async function submitWithdraw() {
+    const btn = document.getElementById('withdraw-btn');
+    const status = document.getElementById('wd-status');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+    try {
+      const r = await SANTA.api('/api/withdraw', { method: 'POST' });
+      status.hidden = false;
+      status.textContent = '⏳ ' + (r.message || 'Withdrawal Pending – Check Your Wallet.');
+      btn.textContent = 'Withdrawal Pending';
+      SANTA.toast('Withdrawal Pending – Check Your Wallet.');
+    } catch (err) {
+      SANTA.toast(err.message, 'error');
+      loadWithdraw();
+    }
   }
 
   async function refreshMe() {

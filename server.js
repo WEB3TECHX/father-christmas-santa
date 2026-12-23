@@ -17,6 +17,18 @@ const TASK_COOLDOWN_MS = 48 * 60 * 60 * 1000;
 const MAX_CONTENT_POSTS_PER_DAY = 3;
 const CONTENT_POST_DELAY_MS = TASK_COUNTDOWN_SECONDS * 1000;
 const MAX_TASK_REWARD = 1_000_000_000;
+// Withdrawal session configuration
+const SANTA_MINT = process.env.SANTA_MINT_ADDRESS || '';
+const WITHDRAW_MIN_TOKENS = Number(process.env.SANTA_MIN_TOKENS || 500000);
+const SOLANA_RPC_URL = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
+const WITHDRAW_SNAPSHOT_MS = 24 * 60 * 60 * 1000;
+const WITHDRAW_UNLOCK_MS = (() => {
+  const raw = process.env.WITHDRAW_UNLOCK_AT;
+  if (!raw) return Date.parse(WITHDRAW_UNLOCK);
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : Date.parse(raw);
+})();
+const WITHDRAW_NOTICE = 'CLAIMING IS 100% GAS-FREE. We will never ask you to send us SOL, $SANTA, or any other token to claim your rewards. Do not send funds to anyone claiming to represent the $SANTA team.';
 const USER_COOKIE = 'santa_session';
 const ADMIN_COOKIE = 'santa_admin';
 
@@ -532,10 +544,89 @@ app.get('/api/leaderboard', asyncHandler(async (req, res) => {
 
 /* ============================ Withdraw ============================== */
 
-app.get('/api/withdraw', requireUser, (req, res) => {
-  const unlocked = Date.now() >= Date.parse(WITHDRAW_UNLOCK);
-  res.json({ balance: req.user.balance, unlockAt: WITHDRAW_UNLOCK, unlocked });
-});
+/**
+ * Fetch the live $SANTA SPL token balance held by a wallet.
+ * Returns a Number, or null when the contract isn't configured or the
+ * RPC is unreachable (caller should treat null as "cannot verify").
+ */
+async function fetchSantaBalance(wallet) {
+  if (!SANTA_MINT || !wallet) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const r = await fetch(SOLANA_RPC_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'getTokenAccountsByOwner',
+        params: [wallet, { mint: SANTA_MINT }, { encoding: 'jsonParsed' }],
+      }),
+    });
+    const data = await r.json();
+    const accounts = data?.result?.value || [];
+    let total = 0;
+    for (const a of accounts) {
+      const amt = a?.account?.data?.parsed?.info?.tokenAmount?.uiAmount;
+      if (typeof amt === 'number') total += amt;
+    }
+    return total;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+app.get('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
+  const now = Date.now();
+  const unlocked = now >= WITHDRAW_UNLOCK_MS;
+  const snapshotAt = new Date(WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS).toISOString();
+  const closed = now >= WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS;
+  const pending = await db.prepare(`SELECT id, status, created_at FROM withdrawals WHERE user_id = ? ORDER BY id DESC LIMIT 1`).get(req.user.id);
+
+  let santaBalance = null;
+  if (unlocked) santaBalance = await fetchSantaBalance(req.user.wallet_address);
+  const eligible = !closed && !pending && santaBalance !== null && santaBalance >= WITHDRAW_MIN_TOKENS;
+
+  res.json({
+    balance: req.user.balance,
+    unlockAt: new Date(WITHDRAW_UNLOCK_MS).toISOString(),
+    unlocked,
+    closed,
+    snapshotAt,
+    contractAddress: SANTA_MINT || null,
+    minTokens: WITHDRAW_MIN_TOKENS,
+    wallet: req.user.wallet_address,
+    santaBalance,
+    verified: santaBalance !== null,
+    eligible,
+    status: pending ? pending.status : 'none',
+    notice: WITHDRAW_NOTICE,
+  });
+}));
+
+app.post('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
+  const now = Date.now();
+  if (now < WITHDRAW_UNLOCK_MS) return res.status(400).json({ error: 'Withdrawals are not open yet.' });
+  if (now >= WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS) return res.status(400).json({ error: 'The withdrawal eligibility window has closed.' });
+  if (!SANTA_MINT) return res.status(400).json({ error: 'The $SANTA contract address is not configured yet.' });
+
+  const existing = await db.prepare(`SELECT id FROM withdrawals WHERE user_id = ?`).get(req.user.id);
+  if (existing) return res.status(200).json({ status: 'pending', message: 'Withdrawal Pending – Check Your Wallet.' });
+
+  const santaBalance = await fetchSantaBalance(req.user.wallet_address);
+  if (santaBalance === null) return res.status(503).json({ error: 'Could not verify your wallet right now. Please try again shortly.' });
+  if (santaBalance < WITHDRAW_MIN_TOKENS) {
+    return res.status(400).json({ error: `You need to hold at least ${WITHDRAW_MIN_TOKENS} $SANTA in your wallet to qualify.` });
+  }
+
+  await db.prepare(`INSERT INTO withdrawals (user_id, status, amount, santa_balance) VALUES (?,?,?,?)`)
+    .run(req.user.id, 'pending', req.user.balance, santaBalance);
+  res.status(201).json({ status: 'pending', message: 'Withdrawal Pending – Check Your Wallet.' });
+}));
 
 /* ============================ Admin ================================= */
 
