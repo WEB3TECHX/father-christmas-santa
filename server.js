@@ -741,6 +741,29 @@ app.get('/api/admin/users', requireAdmin, asyncHandler(async (req, res) => {
   res.json({ users });
 }));
 
+app.post('/api/admin/users/:id/credit', requireAdmin, asyncHandler(async (req, res) => {
+  const userId = Number(req.params.id);
+  const amount = Math.floor(Number(req.body?.amount));
+  const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 120) : '';
+  if (!Number.isInteger(userId) || userId <= 0) return res.status(400).json({ error: 'Invalid member.' });
+  if (!Number.isFinite(amount) || amount <= 0 || amount > MAX_TASK_REWARD) {
+    return res.status(400).json({ error: `Enter an amount between 1 and ${MAX_TASK_REWARD.toLocaleString('en-US')}.` });
+  }
+
+  const result = await db.transaction(async () => {
+    const user = await db.prepare(`SELECT id, x_username FROM users WHERE id = ? FOR UPDATE`).get(userId);
+    if (!user) return { missingUser: true };
+    await db.prepare(`UPDATE users SET balance = balance + ? WHERE id = ?`).run(amount, userId);
+    await db.prepare(`INSERT INTO transactions (user_id, amount, type, description) VALUES (?,?,?,?)`)
+      .run(userId, amount, 'ADMIN', note ? `Santa bonus: ${note}` : 'Santa bonus from the $SANTA team');
+    const balance = (await db.prepare(`SELECT balance FROM users WHERE id = ?`).get(userId)).balance;
+    return { x_username: user.x_username, balance };
+  })();
+
+  if (result.missingUser) return res.status(404).json({ error: 'Member not found.' });
+  res.json({ ok: true, id: userId, x_username: result.x_username, added: amount, balance: result.balance });
+}));
+
 /* ============================ Static ================================ */
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));

@@ -47,7 +47,7 @@
   function renderHistory(history) {
     const box = document.getElementById('history-list');
     if (!history || !history.length) { box.innerHTML = '<div class="muted">No rewards yet. Complete a task or spin the wheel to get started!</div>'; return; }
-    const labels = { TASK: '✅ Task reward', REFERRAL: '👥 Referral bonus', REFERRAL_JACKPOT: '🎰 Referral jackpot', SPIN: '🎡 Spin prize', CONTENT: '✍️ Content creation' };
+    const labels = { TASK: '✅ Task reward', REFERRAL: '👥 Referral bonus', REFERRAL_JACKPOT: '🎰 Referral jackpot', SPIN: '🎡 Spin prize', CONTENT: '✍️ Content creation', ADMIN: '🎁 Santa bonus' };
     box.innerHTML = history.map((h) => `
       <div class="history-row">
         <div><strong>${labels[h.type] || h.type}</strong><div class="muted" style="font-size:.8rem">${h.description}</div>

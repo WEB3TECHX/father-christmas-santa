@@ -91,7 +91,27 @@
         <td style="text-align:center">${u.tasks}</td>
         <td style="text-align:center">${u.referrals}</td>
         <td style="text-align:right" class="lb-bal">${SANTA.fmt(u.balance)}</td>
-      </tr>`).join('') : '<tr><td colspan="6" class="muted">No members yet.</td></tr>';
+        <td style="text-align:right"><button class="btn btn-gold btn-sm" data-credit="${u.id}" data-name="${escapeHtml(u.x_username)}">+ $SANTA</button></td>
+      </tr>`).join('') : '<tr><td colspan="7" class="muted">No members yet.</td></tr>';
+
+    $('users-body').querySelectorAll('[data-credit]').forEach((btn) => {
+      btn.addEventListener('click', () => creditUser(btn.dataset.credit, btn.dataset.name));
+    });
+  }
+
+  async function creditUser(id, username) {
+    const raw = window.prompt(`How much $SANTA do you want to add to @${username}?`, '5000');
+    if (raw === null) return;
+    const amount = Math.floor(Number(String(raw).replace(/[,\s]/g, '')));
+    if (!Number.isFinite(amount) || amount <= 0) { SANTA.toast('Enter a valid amount.', 'error'); return; }
+    try {
+      const r = await SANTA.api(`/api/admin/users/${id}/credit`, {
+        method: 'POST',
+        body: { amount },
+      });
+      SANTA.toast(`Added ${SANTA.fmt(r.added)} $SANTA to @${r.x_username}. New balance: ${SANTA.fmt(r.balance)}`);
+      await Promise.all([loadUsers(), loadOverview()]);
+    } catch (err) { SANTA.toast(err.message, 'error'); }
   }
 
   /* -------------------------- Form ----------------------------- */
