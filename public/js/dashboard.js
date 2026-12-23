@@ -402,37 +402,38 @@
     balanceEl.textContent = w.verified ? SANTA.fmt(Math.floor(w.santaBalance)) : 'Unavailable';
 
     const holdsEnough = w.verified && w.santaBalance >= w.minTokens;
-    document.getElementById('wd-requirement').textContent = w.closed
-      ? 'The withdrawal eligibility window has closed.'
-      : holdsEnough
-        ? `✅ You hold enough $SANTA to qualify (minimum ${SANTA.fmt(w.minTokens)}).`
-        : `Requires a minimum holding of ${SANTA.fmt(w.minTokens)} $SANTA (~$5) to claim.`;
+    document.getElementById('wd-requirement').textContent =
+      `Buy & hold $5 worth of $SANTA — about ${SANTA.fmt(w.minTokens)} $SANTA at launch — in your wallet before the 24-hour window closes.`
+      + (holdsEnough ? ' ✅ You qualify.' : '');
 
     SANTA.countdown(Date.parse(w.snapshotAt), {
       days: document.getElementById('snap-d'),
       hours: document.getElementById('snap-h'),
       mins: document.getElementById('snap-m'),
       secs: document.getElementById('snap-s'),
-    });
+    }, () => loadWithdraw());
 
     const status = document.getElementById('wd-status');
+    const btn = document.getElementById('withdraw-btn');
     if (w.status === 'pending') {
       status.hidden = false;
       status.textContent = '⏳ Withdrawal Pending – Check Your Wallet.';
-      document.getElementById('withdraw-btn').disabled = true;
-      document.getElementById('withdraw-btn').textContent = 'Withdrawal Pending';
+      btn.disabled = true;
+      btn.textContent = 'Withdrawal Pending';
     } else if (w.eligible) {
       status.hidden = true;
-      document.getElementById('withdraw-btn').disabled = false;
-      document.getElementById('withdraw-btn').textContent = `WITHDRAW ${SANTA.fmt(w.balance)} $SANTA`;
+      btn.disabled = false;
+      btn.textContent = `WITHDRAW ${SANTA.fmt(w.balance)} $SANTA`;
     } else {
       status.hidden = true;
-      document.getElementById('withdraw-btn').disabled = true;
-      document.getElementById('withdraw-btn').textContent = w.closed
-        ? 'Withdrawal window closed'
+      btn.disabled = true;
+      btn.textContent = !w.claimOpen
+        ? 'Withdrawal opens after the 24-hour window'
         : !w.contractAddress
           ? 'Contract address not configured'
-          : 'Hold the minimum $SANTA to withdraw';
+          : !w.verified
+            ? 'Wallet balance unavailable'
+            : 'Buy & hold $5 worth of $SANTA to withdraw';
     }
 
     if (withdrawBound) return;

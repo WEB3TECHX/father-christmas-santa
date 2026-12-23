@@ -583,20 +583,20 @@ async function fetchSantaBalance(wallet) {
 app.get('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
   const now = Date.now();
   const unlocked = now >= WITHDRAW_UNLOCK_MS;
-  const snapshotAt = new Date(WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS).toISOString();
-  const closed = now >= WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS;
+  const opensAt = WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS;
+  const claimOpen = now >= opensAt;
   const pending = await db.prepare(`SELECT id, status, created_at FROM withdrawals WHERE user_id = ? ORDER BY id DESC LIMIT 1`).get(req.user.id);
 
   let santaBalance = null;
   if (unlocked) santaBalance = await fetchSantaBalance(req.user.wallet_address);
-  const eligible = !closed && !pending && santaBalance !== null && santaBalance >= WITHDRAW_MIN_TOKENS;
+  const eligible = claimOpen && !pending && santaBalance !== null && santaBalance >= WITHDRAW_MIN_TOKENS;
 
   res.json({
     balance: req.user.balance,
     unlockAt: new Date(WITHDRAW_UNLOCK_MS).toISOString(),
     unlocked,
-    closed,
-    snapshotAt,
+    claimOpen,
+    snapshotAt: new Date(opensAt).toISOString(),
     contractAddress: SANTA_MINT || null,
     minTokens: WITHDRAW_MIN_TOKENS,
     wallet: req.user.wallet_address,
@@ -611,7 +611,9 @@ app.get('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
 app.post('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
   const now = Date.now();
   if (now < WITHDRAW_UNLOCK_MS) return res.status(400).json({ error: 'Withdrawals are not open yet.' });
-  if (now >= WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS) return res.status(400).json({ error: 'The withdrawal eligibility window has closed.' });
+  if (now < WITHDRAW_UNLOCK_MS + WITHDRAW_SNAPSHOT_MS) {
+    return res.status(400).json({ error: 'Withdrawal opens after the 24-hour holding window closes.' });
+  }
   if (!SANTA_MINT) return res.status(400).json({ error: 'The $SANTA contract address is not configured yet.' });
 
   const existing = await db.prepare(`SELECT id FROM withdrawals WHERE user_id = ?`).get(req.user.id);
@@ -620,7 +622,7 @@ app.post('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
   const santaBalance = await fetchSantaBalance(req.user.wallet_address);
   if (santaBalance === null) return res.status(503).json({ error: 'Could not verify your wallet right now. Please try again shortly.' });
   if (santaBalance < WITHDRAW_MIN_TOKENS) {
-    return res.status(400).json({ error: `You need to hold at least ${WITHDRAW_MIN_TOKENS} $SANTA in your wallet to qualify.` });
+    return res.status(400).json({ error: `You need to hold at least $5 worth of $SANTA (${WITHDRAW_MIN_TOKENS} $SANTA) to qualify.` });
   }
 
   await db.prepare(`INSERT INTO withdrawals (user_id, status, amount, santa_balance) VALUES (?,?,?,?)`)

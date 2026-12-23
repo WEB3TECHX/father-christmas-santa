@@ -789,6 +789,15 @@ body { background: #fbf8f1; }
   margin-top: .7rem;
 }
 .wd-label { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-300); margin-bottom: .45rem; }
+.wd-criteria {
+  background: linear-gradient(135deg, rgba(240,216,120,.16), rgba(224,31,61,.14));
+  border: 1px solid rgba(240,216,120,.45);
+  border-radius: 14px;
+  padding: .8rem .9rem;
+  margin-top: .7rem;
+}
+.wd-criteria p { margin: 0; font-size: .86rem; line-height: 1.5; color: #fff; }
+.wd-criteria strong { color: var(--gold-300); }
 .wd-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; word-break: break-all; color: #fff; }
 .wd-balance { font-size: 1.9rem; font-weight: 900; color: #fff; line-height: 1.1; }
 .wd-balance small { font-size: .5em; color: var(--gold-300); }
