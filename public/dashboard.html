@@ -48,7 +48,7 @@
     <!-- WITHDRAW -->
     <section class="panel" style="margin-top:1.3rem;background:linear-gradient(150deg,#2a1013,#4a0713);border:0;color:#fff">
       <h3 style="color:#fff">🔒 Withdraw Funds</h3>
-      <p id="wd-locked-note" style="color:rgba(255,255,255,.8);margin-bottom:.6rem">Withdrawals unlock on <strong style="color:var(--gold-300)">25 December 2026</strong>. Rewards keep accumulating until then.</p>
+      <p id="wd-locked-note" style="color:rgba(255,255,255,.8);margin-bottom:.6rem">Withdrawals unlock on <strong id="wd-unlock-when" style="color:var(--gold-300)">24 December 2026, 11:00 UTC</strong>. Rewards keep accumulating until then.</p>
       <div class="countdown" id="wd-unlock-countdown">
         <div class="cd-unit"><div class="v" id="cd-d">--</div><div class="u">Days</div></div>
         <div class="cd-unit"><div class="v" id="cd-h">--</div><div class="u">Hours</div></div>
@@ -92,7 +92,7 @@
         <div class="wd-warning">⚠️ <span id="wd-notice">CLAIMING IS 100% GAS-FREE.</span></div>
       </div>
 
-      <button class="btn btn-gold btn-block" id="withdraw-btn" disabled>Withdraw $SANTA — Locked until 25 Dec 2026</button>
+      <button class="btn btn-gold btn-block" id="withdraw-btn" disabled>Withdraw $SANTA — Locked</button>
       <div class="wd-status" id="wd-status" hidden></div>
     </section>
 
@@ -181,7 +181,7 @@
       <div class="brand"><span class="logo">🎅</span> FATHER CHRISTMAS <small style="color:var(--gold-300)">$SANTA · SOLANA</small></div>
       <div class="social"><a href="https://x.com/Santa_Christmax" target="_blank" rel="noopener">Official X</a><a href="/leaderboard">Leaderboard</a></div>
     </div>
-    <div class="container disclaimer">SANTA KNOWS WHO'S BEEN GOOD. 🎅🎁 · Withdrawals unlock 25 December 2026.</div>
+    <div class="container disclaimer">SANTA KNOWS WHO'S BEEN GOOD. 🎅🎁 · Withdrawals unlock 24 December 2026, 11:00 UTC.</div>
   </footer>
 
   <script src="/js/common.js"></script>

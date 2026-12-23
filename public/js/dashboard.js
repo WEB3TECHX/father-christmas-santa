@@ -33,6 +33,15 @@
 
   function shortWallet(w) { return w.slice(0, 6) + '…' + w.slice(-6); }
 
+  function formatUtc(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return 'soon';
+    return d.toLocaleString('en-GB', {
+      day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
+    }) + ' UTC';
+  }
+
   function applyUser(u) { ME = u; renderHeader(u); }
 
   function renderHistory(history) {
@@ -375,7 +384,9 @@
       document.getElementById('wd-unlock-countdown').hidden = false;
       document.getElementById('wd-session').hidden = true;
       btn.disabled = true;
-      btn.textContent = 'Withdraw $SANTA — Locked until 25 Dec 2026';
+      const when = formatUtc(w.unlockAt);
+      document.getElementById('wd-unlock-when').textContent = when;
+      btn.textContent = `Withdraw $SANTA — Locked until ${when}`;
       SANTA.countdown(Date.parse(w.unlockAt), {
         days: document.getElementById('cd-d'),
         hours: document.getElementById('cd-h'),
