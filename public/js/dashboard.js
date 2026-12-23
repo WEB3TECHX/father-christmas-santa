@@ -403,7 +403,7 @@
 
     const holdsEnough = w.verified && w.santaBalance >= w.minTokens;
     document.getElementById('wd-requirement').textContent =
-      `Buy & hold $5 worth of $SANTA — about ${SANTA.fmt(w.minTokens)} $SANTA at launch — in your wallet before the 24-hour window closes.`
+      'Buy & hold $5 worth of $SANTA in your wallet before the 24-hour window closes.'
       + (holdsEnough ? ' ✅ You qualify.' : '');
 
     SANTA.countdown(Date.parse(w.snapshotAt), {

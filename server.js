@@ -19,7 +19,7 @@ const CONTENT_POST_DELAY_MS = TASK_COUNTDOWN_SECONDS * 1000;
 const MAX_TASK_REWARD = 1_000_000_000;
 // Withdrawal session configuration
 const SANTA_MINT = process.env.SANTA_MINT_ADDRESS || '';
-const WITHDRAW_MIN_TOKENS = Number(process.env.SANTA_MIN_TOKENS || 500000);
+const WITHDRAW_MIN_TOKENS = Number(process.env.SANTA_MIN_TOKENS || 1);
 const SOLANA_RPC_URL = process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com';
 const WITHDRAW_SNAPSHOT_MS = 24 * 60 * 60 * 1000;
 const WITHDRAW_UNLOCK_MS = (() => {
@@ -622,7 +622,7 @@ app.post('/api/withdraw', requireUser, asyncHandler(async (req, res) => {
   const santaBalance = await fetchSantaBalance(req.user.wallet_address);
   if (santaBalance === null) return res.status(503).json({ error: 'Could not verify your wallet right now. Please try again shortly.' });
   if (santaBalance < WITHDRAW_MIN_TOKENS) {
-    return res.status(400).json({ error: `You need to hold at least $5 worth of $SANTA (${WITHDRAW_MIN_TOKENS} $SANTA) to qualify.` });
+    return res.status(400).json({ error: 'You need to hold $5 worth of $SANTA in your wallet to qualify.' });
   }
 
   await db.prepare(`INSERT INTO withdrawals (user_id, status, amount, santa_balance) VALUES (?,?,?,?)`)
